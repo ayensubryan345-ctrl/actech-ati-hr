@@ -1,5 +1,5 @@
-const SUPABASE_URL = 'https://fqtspbdrvslzsexcfile.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_3gSEEqUATIMcGdQ0pjsJNw_bVk9i7MV';
+const SUPABASE_URL = 'https://blrfyfdlorfxcmhjmxfd.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_ACTECH_ATI_PUBLISHABLE_OR_ANON_KEY';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let allEmployees = [];
