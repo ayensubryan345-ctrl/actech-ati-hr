@@ -1,5 +1,5 @@
 const SUPABASE_URL = 'https://blrfyfdlorfxcmhjmxfd.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_y02escCi89a0FuOLXBL64g_ceyd1...';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJscmZ5ZmRsb3JmeGNtaGpteGZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0OTY3ODksImV4cCI6MjExNDA3Mjc4OX0.IP_voaxjwjNReof67vorzxdXVO3elyvX2XpcqJgQMgA';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let allEmployees = [];
