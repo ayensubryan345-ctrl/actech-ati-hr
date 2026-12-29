@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACtech.inc (ATI) — Workforce & HR Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" class="auth-shell">
+    <div class="auth-panel">
+        <aside class="brand-aside">
+            <div class="brand-mark">
+                <span class="brand-glyph">ATI</span>
+                <div class="brand-text">
+                    <span class="brand-word">ACtech<span class="brand-suffix">.inc</span></span>
+                    <span class="brand-abbr">ACtech Technical Incorporated</span>
+                </div>
+            </div>
+            <p class="brand-tagline">Analyze and Complete your task no matter how tedious it may look.</p>
+            <ul class="brand-points">
+                <li><strong>Admin Suite:</strong> Staff records, payroll, attendance, and leave approvals.</li>
+                <li><strong>Employee Portal:</strong> Profile overview, directory, check-ins, and leave requests.</li>
+            </ul>
+        </aside>
+
+        <div class="card login-card">
+            <p class="eyebrow">ATI Workspace</p>
+            <h2>Sign in</h2>
+            <p class="subtitle">Authenticated via Supabase Auth &amp; Row Level Security.</p>
+
+            <form id="login-form">
+                <label for="email">Work Email</label>
+                <input type="email" id="email" placeholder="admin@actech.inc" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="••••••••••••" required>
+
+                <button type="submit" id="login-btn" class="btn-primary">Sign In</button>
+                <p id="login-error" class="error-msg"></p>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="admin-dashboard" class="container hidden">
+    <header class="topbar">
+        <div class="topbar-brand">
+            <div class="brand-mark compact">
+                <span class="brand-glyph">ATI</span>
+                <div class="brand-text"><span class="brand-word">ACtech<span class="brand-suffix">.inc</span></span></div>
+            </div>
+            <span class="role-pill">Admin</span>
+        </div>
+        <button id="admin-logout-btn" class="btn-ghost">Sign Out</button>
+    </header>
+
+    <nav class="tabs">
+        <button class="tab-btn active" onclick="openTab('admin-dashboard', 'admin-directory-tab', this)">Directory</button>
+        <button class="tab-btn" onclick="openTab('admin-dashboard', 'admin-add-tab', this)">Add Employee</button>
+        <button class="tab-btn" onclick="openTab('admin-dashboard', 'admin-attendance-tab', this)">Attendance Log</button>
+        <button class="tab-btn" onclick="openTab('admin-dashboard', 'admin-leave-tab', this)">Leave Requests</button>
+    </nav>
+
+    <section id="admin-directory-tab" class="tab-content active">
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Total Staff</div><div class="kpi-value" id="kpi-total-emp">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Departments</div><div class="kpi-value" id="kpi-depts">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Monthly Payroll</div><div class="kpi-value" id="kpi-payroll">$0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Present Today</div><div class="kpi-value" id="kpi-present">0</div></div>
+        </div>
+
+        <div class="toolbar">
+            <input type="text" id="search-input" placeholder="Search by name or department...">
+            <button type="button" onclick="resetSearch()" class="btn-secondary">Reset</button>
+            <button type="button" onclick="exportAttendanceCsv()" class="btn-secondary">Export Attendance CSV</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th><th>Full Name</th><th>Email</th><th>Department</th><th>Job Title</th><th>Salary</th><th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="employee-table-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="admin-add-tab" class="tab-content">
+        <div class="card form-card">
+            <p class="eyebrow">Directory</p>
+            <h3>Register New Employee</h3>
+            <form id="add-employee-form">
+                <label for="emp-name">Full Name</label>
+                <input type="text" id="emp-name" required>
+                <label for="emp-email">Email Address</label>
+                <input type="email" id="emp-email" required>
+                <label for="emp-dept">Department</label>
+                <input type="text" id="emp-dept" required>
+                <label for="emp-title">Job Title</label>
+                <input type="text" id="emp-title" required>
+                <label for="emp-salary">Monthly Salary (USD)</label>
+                <input type="number" step="0.01" min="0" id="emp-salary" required>
+                <button type="submit" id="save-emp-btn" class="btn-primary">Save Record</button>
+                <p id="form-status" class="success-msg"></p>
+            </form>
+        </div>
+    </section>
+
+    <section id="admin-attendance-tab" class="tab-content">
+        <div class="toolbar">
+            <select id="att-employee-id"></select>
+            <select id="att-status">
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+                <option value="On Leave">On Leave</option>
+            </select>
+            <button type="button" onclick="logAdminAttendance()" class="btn-primary">Record Entry</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Employee</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody id="attendance-table-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="admin-leave-tab" class="tab-content">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Employee</th><th>Dates</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="admin-leave-body"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<!-- EMPLOYEE DASHBOARD -->
+<div id="employee-dashboard" class="container hidden">
+    <header class="topbar">
+        <div class="topbar-brand">
+            <div class="brand-mark compact">
+                <span class="brand-glyph">ATI</span>
+                <div class="brand-text"><span class="brand-word">ACtech<span class="brand-suffix">.inc</span></span></div>
+            </div>
+            <span class="role-pill">Employee</span>
+        </div>
+        <button id="emp-logout-btn" class="btn-ghost">Sign Out</button>
+    </header>
+
+    <nav class="tabs">
+        <button class="tab-btn active" onclick="openTab('employee-dashboard', 'emp-profile-tab', this)">My Profile</button>
+        <button class="tab-btn" onclick="openTab('employee-dashboard', 'emp-directory-tab', this)">Colleagues</button>
+        <button class="tab-btn" onclick="openTab('employee-dashboard', 'emp-attendance-tab', this)">My Attendance</button>
+        <button class="tab-btn" onclick="openTab('employee-dashboard', 'emp-leave-tab', this)">Leave Requests</button>
+    </nav>
+
+    <section id="emp-profile-tab" class="tab-content active">
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Signed-In Member</div><div class="kpi-value" id="emp-kpi-name">—</div></div>
+            <div class="kpi-card"><div class="kpi-label">My Check-Ins</div><div class="kpi-value" id="emp-kpi-checkins">0</div></div>
+        </div>
+    </section>
+
+    <section id="emp-directory-tab" class="tab-content">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Full Name</th><th>Department</th><th>Job Title</th></tr></thead>
+                <tbody id="emp-colleague-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="emp-attendance-tab" class="tab-content">
+        <div class="toolbar">
+            <select id="emp-self-status">
+                <option value="Present">Present</option>
+                <option value="On Leave">On Leave</option>
+            </select>
+            <button type="button" onclick="logMyAttendance()" class="btn-primary">Check In Today</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Employee</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody id="emp-attendance-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="emp-leave-tab" class="tab-content">
+        <div class="toolbar">
+            <input type="date" id="leave-start" required>
+            <input type="date" id="leave-end" required>
+            <input type="text" id="leave-reason" placeholder="Reason for leave">
+            <button type="button" onclick="submitLeaveRequest()" class="btn-primary">Request Leave</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Dates</th><th>Reason</th><th>Status</th></tr></thead>
+                <tbody id="emp-leave-body"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
